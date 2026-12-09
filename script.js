@@ -89,34 +89,36 @@ const PRODUCTS = [
 
 const grid = document.getElementById("products-grid");
 
-// دالة لإنشاء صورة مع fallback
-function createProductImage(imgUrl, name) {
-  const img = document.createElement("img");
-  img.src = imgUrl;
-  img.alt = name;
-  img.className = "product-img";
-  img.loading = "lazy";
-  
-  // إذا الصورة ما تخدمش، نبدلوها بـ placeholder أنيق
-  img.onerror = function() {
-    this.onerror = null;
-    this.src = `https://placehold.co/400x400/f4c2c2/2d1b2e?text=${encodeURIComponent(name)}&font=playfair-display`;
-  };
-  
-  return img;
+// دالة لإنشاء SVG placeholder أنيق
+function createPlaceholder(name, brand) {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+      <defs>
+        <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#f4c2c2"/>
+          <stop offset="100%" style="stop-color:#d4a574"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="400" fill="url(#bg)"/>
+      <text x="200" y="180" font-family="Georgia, serif" font-size="60" fill="#2d1b2e" text-anchor="middle" font-weight="bold">🦋</text>
+      <text x="200" y="240" font-family="Georgia, serif" font-size="24" fill="#2d1b2e" text-anchor="middle">${brand}</text>
+      <text x="200" y="280" font-family="Georgia, serif" font-size="18" fill="#2d1b2e" text-anchor="middle" opacity="0.7">${name}</text>
+    </svg>
+  `;
+  return `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
 }
 
 PRODUCTS.forEach(p => {
   const card = document.createElement("div");
   card.className = "product-card";
   
-  const img = createProductImage(p.img, p.name);
+  // نبدأ بـ placeholder، ونحاول Unsplash
+  const placeholderSrc = createPlaceholder(p.name, p.brand);
   
   card.innerHTML = `
     <div class="product-badge ${p.badgeType}">${p.badge}</div>
-  `;
-  card.appendChild(img);
-  card.innerHTML += `
+    <img src="${p.img}" alt="${p.name}" class="product-img" loading="lazy" 
+         onerror="this.src='${placeholderSrc}'">
     <div class="product-info">
       <div class="product-brand">${p.brand}</div>
       <h3 class="product-name">${p.name}</h3>
@@ -146,7 +148,7 @@ let currentSlide = 0;
 const slides = document.querySelectorAll('.slide');
 const dotsContainer = document.getElementById('sliderDots');
 
-if (slides.length > 0) {
+if (slides.length > 0 && dotsContainer) {
   slides.forEach((_, i) => {
     const dot = document.createElement('button');
     dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
@@ -171,8 +173,10 @@ if (slides.length > 0) {
 
 // Menu
 function toggleMenu() {
-  document.getElementById('sideMenu').classList.toggle('active');
-  document.getElementById('menuOverlay').classList.toggle('active');
+  const menu = document.getElementById('sideMenu');
+  const overlay = document.getElementById('menuOverlay');
+  if (menu) menu.classList.toggle('active');
+  if (overlay) overlay.classList.toggle('active');
 }
 
 // Contact Form
