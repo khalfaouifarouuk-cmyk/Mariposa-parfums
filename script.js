@@ -89,12 +89,34 @@ const PRODUCTS = [
 
 const grid = document.getElementById("products-grid");
 
+// دالة لإنشاء صورة مع fallback
+function createProductImage(imgUrl, name) {
+  const img = document.createElement("img");
+  img.src = imgUrl;
+  img.alt = name;
+  img.className = "product-img";
+  img.loading = "lazy";
+  
+  // إذا الصورة ما تخدمش، نبدلوها بـ placeholder أنيق
+  img.onerror = function() {
+    this.onerror = null;
+    this.src = `https://placehold.co/400x400/f4c2c2/2d1b2e?text=${encodeURIComponent(name)}&font=playfair-display`;
+  };
+  
+  return img;
+}
+
 PRODUCTS.forEach(p => {
   const card = document.createElement("div");
   card.className = "product-card";
+  
+  const img = createProductImage(p.img, p.name);
+  
   card.innerHTML = `
     <div class="product-badge ${p.badgeType}">${p.badge}</div>
-    <img src="${p.img}" alt="${p.name}" class="product-img" loading="lazy">
+  `;
+  card.appendChild(img);
+  card.innerHTML += `
     <div class="product-info">
       <div class="product-brand">${p.brand}</div>
       <h3 class="product-name">${p.name}</h3>
@@ -124,26 +146,28 @@ let currentSlide = 0;
 const slides = document.querySelectorAll('.slide');
 const dotsContainer = document.getElementById('sliderDots');
 
-slides.forEach((_, i) => {
-  const dot = document.createElement('button');
-  dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
-  dot.onclick = () => goToSlide(i);
-  dotsContainer.appendChild(dot);
-});
+if (slides.length > 0) {
+  slides.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goToSlide(i);
+    dotsContainer.appendChild(dot);
+  });
 
-function goToSlide(n) {
-  slides[currentSlide].classList.remove('active');
-  dotsContainer.children[currentSlide].classList.remove('active');
-  currentSlide = (n + slides.length) % slides.length;
-  slides[currentSlide].classList.add('active');
-  dotsContainer.children[currentSlide].classList.add('active');
+  function goToSlide(n) {
+    slides[currentSlide].classList.remove('active');
+    dotsContainer.children[currentSlide].classList.remove('active');
+    currentSlide = (n + slides.length) % slides.length;
+    slides[currentSlide].classList.add('active');
+    dotsContainer.children[currentSlide].classList.add('active');
+  }
+
+  function changeSlide(dir) {
+    goToSlide(currentSlide + dir);
+  }
+
+  setInterval(() => changeSlide(1), 5000);
 }
-
-function changeSlide(dir) {
-  goToSlide(currentSlide + dir);
-}
-
-setInterval(() => changeSlide(1), 5000);
 
 // Menu
 function toggleMenu() {
