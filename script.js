@@ -73,52 +73,42 @@ const PRODUCTS = [
   },
   {
     brand: "Zara",
-    name: "Woman In White",
-    dupe: "Dupe de Narciso Rodriguez Pure Musc",
-    price: "800 DA",
-    oldPrice: "15,000 DA",
+    name: "Seoul Glow",
+    dupe: "Dupe de Maison Francis Kurkdjian Baccarat",
+    price: "950 DA",
+    oldPrice: "19,000 DA",
     discount: "-95%",
     badge: "✨ Nouveau",
     badgeType: "new",
-    rating: "4.6",
-    reviews: 67,
-    img: "https://images.unsplash.com/photo-1594035910387-fea081ae7aec?w=600&q=80",
+    rating: "4.8",
+    reviews: 124,
+    img: "https://images.unsplash.com/photo-1585386959702-51b421930cca?w=600&q=80",
     category: "femme"
   }
 ];
 
 const grid = document.getElementById("products-grid");
 
-// دالة لإنشاء SVG placeholder أنيق
-function createPlaceholder(name, brand) {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
-      <defs>
-        <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" style="stop-color:#f4c2c2"/>
-          <stop offset="100%" style="stop-color:#d4a574"/>
-        </linearGradient>
-      </defs>
-      <rect width="400" height="400" fill="url(#bg)"/>
-      <text x="200" y="180" font-family="Georgia, serif" font-size="60" fill="#2d1b2e" text-anchor="middle" font-weight="bold">🦋</text>
-      <text x="200" y="240" font-family="Georgia, serif" font-size="24" fill="#2d1b2e" text-anchor="middle">${brand}</text>
-      <text x="200" y="280" font-family="Georgia, serif" font-size="18" fill="#2d1b2e" text-anchor="middle" opacity="0.7">${name}</text>
-    </svg>
-  `;
-  return `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
-}
+// Placeholder ثابت (SVG بدون إيموجي باش يخدم دايماً)
+const FALLBACK_IMG = "data:image/svg+xml," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">' +
+  '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+  '<stop offset="0%" stop-color="#f4c2c2"/>' +
+  '<stop offset="100%" stop-color="#d4a574"/>' +
+  '</linearGradient></defs>' +
+  '<rect width="400" height="400" fill="url(#g)"/>' +
+  '<text x="200" y="200" font-family="Georgia,serif" font-size="28" fill="#2d1b2e" text-anchor="middle" font-weight="bold">MARIPOSA</text>' +
+  '<text x="200" y="240" font-family="Georgia,serif" font-size="18" fill="#2d1b2e" text-anchor="middle" opacity="0.7">Parfums</text>' +
+  '</svg>'
+);
 
 PRODUCTS.forEach(p => {
   const card = document.createElement("div");
   card.className = "product-card";
-  
-  // نبدأ بـ placeholder، ونحاول Unsplash
-  const placeholderSrc = createPlaceholder(p.name, p.brand);
-  
   card.innerHTML = `
     <div class="product-badge ${p.badgeType}">${p.badge}</div>
     <img src="${p.img}" alt="${p.name}" class="product-img" loading="lazy" 
-         onerror="this.src='${placeholderSrc}'">
+         onerror="this.onerror=null; this.src='${FALLBACK_IMG}'">
     <div class="product-info">
       <div class="product-brand">${p.brand}</div>
       <h3 class="product-name">${p.name}</h3>
